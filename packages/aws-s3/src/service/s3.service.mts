@@ -1,16 +1,16 @@
-import type { S3ServiceInstantiationInterface } from "../definition/interface/s3-service-instantiation.interface.mjs";
-import type { S3RequestInterface } from "../definition/interface/s3-request.interface.mjs";
-import type { S3PutObjectRequestInterface } from "../definition/interface/s3-put-object-request.interface.mjs";
-import type { S3UploadPartRequestInterface } from "../definition/interface/s3-upload-part-request.interface.mjs";
-import type { S3CompleteMultipartUploadRequestInterface } from "../definition/interface/s3-complete-multipart-upload-request.interface.mjs";
-import type { S3AbortMultipartUploadRequestInterface } from "../definition/interface/s3-abort-multipart-upload-request.interface.mjs";
-import type { S3GetPresignedUrlRequestInterface } from "../definition/interface/s3-get-presigned-url-request.interface.mjs";
 import { type Blob as NodeBlob, Buffer as NodeBuffer } from "node:buffer";
 import { HTTPMethodEnum, Signature } from "@vitruvius-labs/aws-signature-v4";
-import { HTTPStatusCodeEnum } from "../definition/enum/http-status-code.enum.mjs";
+import type { S3ServiceInstantiationInterface } from "../definition/interface/s3-service-instantiation.interface.mjs";
 import type { S3HeadObjectResponseInterface } from "../definition/interface/s3-head-object-response.interface.mjs";
-import type { S3GetObjectRequestInterface } from "../definition/interface/s3-get-object-request.interface.mjs";
+import type { S3RequestInterface } from "../definition/interface/s3-request.interface.mjs";
+import type { S3AbortMultipartUploadRequestInterface } from "../definition/interface/s3-abort-multipart-upload-request.interface.mjs";
+import type { S3CompleteMultipartUploadRequestInterface } from "../definition/interface/s3-complete-multipart-upload-request.interface.mjs";
 import type { S3DeleteObjectRequestInterface } from "../definition/interface/s3-delete-object-request.interface.mjs";
+import type { S3GetObjectRequestInterface } from "../definition/interface/s3-get-object-request.interface.mjs";
+import type { S3GetPresignedUrlRequestInterface } from "../definition/interface/s3-get-presigned-url-request.interface.mjs";
+import type { S3PutObjectRequestInterface } from "../definition/interface/s3-put-object-request.interface.mjs";
+import type { S3UploadPartRequestInterface } from "../definition/interface/s3-upload-part-request.interface.mjs";
+import { HTTPStatusCodeEnum } from "../definition/enum/http-status-code.enum.mjs";
 
 class S3Service
 {
