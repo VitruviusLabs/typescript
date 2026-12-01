@@ -80,7 +80,7 @@ class S3Service
 
 		if (eTag !== undefined)
 		{
-			result.eTag = eTag.replaceAll("\"", "");
+			result.eTag = eTag.replaceAll('"', "");
 		}
 
 		if (contentType !== undefined)
