@@ -64,6 +64,11 @@ class S3Service
 			keepalive: true,
 		});
 
+		if (!response.ok)
+		{
+			throw new Error("Unable to perform HEAD request.");
+		}
+
 		const headers: Headers = response.headers;
 
 		const eTag: string | undefined = headers.get("ETag") ?? undefined;
@@ -127,6 +132,11 @@ class S3Service
 			keepalive: true,
 		});
 
+		if (response.status !== HTTPStatusCodeEnum.OK)
+		{
+			throw new Error(`Unable to get object "${request.key}".`);
+		}
+
 		const responseBlob: NodeBlob = await response.blob();
 		const responseArrayBuffer: ArrayBuffer = await responseBlob.arrayBuffer();
 		const content: NodeBuffer = NodeBuffer.from(responseArrayBuffer);
@@ -165,6 +175,11 @@ class S3Service
 			body: request.body,
 			keepalive: true,
 		});
+
+		if (response.status !== HTTPStatusCodeEnum.OK)
+		{
+			throw new Error(`Unable to put object "${request.key}".`);
+		}
 
 		const responseText: string = await response.text();
 
@@ -205,6 +220,11 @@ class S3Service
 			body: "",
 			keepalive: true,
 		});
+
+		if (response.status !== HTTPStatusCodeEnum.OK)
+		{
+			throw new Error(`Unable to delete object "${request.key}".`);
+		}
 
 		const responseText: string = await response.text();
 
@@ -271,12 +291,12 @@ class S3Service
 			keepalive: true,
 		});
 
-		const responseText: string = await response.text();
-
 		if (response.status !== HTTPStatusCodeEnum.OK)
 		{
 			throw new Error("Unable to create multipart upload.");
 		}
+
+		const responseText: string = await response.text();
 
 		const uploadIdMatches: RegExpMatchArray | null = /<UploadId>(?<uploadId>[^<]+)<\/UploadId>/.exec(responseText);
 
