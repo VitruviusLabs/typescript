@@ -8,7 +8,6 @@ import type { S3GetPresignedUrlRequestInterface } from "../definition/interface/
 import { type Blob as NodeBlob, Buffer as NodeBuffer } from "node:buffer";
 import { HTTPMethodEnum, Signature } from "@vitruvius-labs/aws-signature-v4";
 import { HTTPStatusCodeEnum } from "../definition/enum/http-status-code.enum.mjs";
-import type { S3ComputeAddressInterface } from "../definition/interface/s3-compute-address.interface.mjs";
 import type { S3HeadObjectResponseInterface } from "../definition/interface/s3-head-object-response.interface.mjs";
 import type { S3GetObjectRequestInterface } from "../definition/interface/s3-get-object-request.interface.mjs";
 import type { S3DeleteObjectRequestInterface } from "../definition/interface/s3-delete-object-request.interface.mjs";
@@ -38,13 +37,7 @@ class S3Service
 	{
 		const parameters: URLSearchParams = new URLSearchParams();
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -100,13 +93,7 @@ class S3Service
 	{
 		const parameters: URLSearchParams = new URLSearchParams();
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const headers: Record<string, string> = {};
 
@@ -151,13 +138,7 @@ class S3Service
 	{
 		const parameters: URLSearchParams = new URLSearchParams();
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -197,13 +178,7 @@ class S3Service
 	{
 		const parameters: URLSearchParams = new URLSearchParams();
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -243,13 +218,7 @@ class S3Service
 	{
 		const parameters: URLSearchParams = new URLSearchParams();
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -275,13 +244,7 @@ class S3Service
 
 		parameters.append("uploads", "");
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -332,13 +295,7 @@ class S3Service
 		parameters.append("partNumber", request.partNumber.toString());
 		parameters.append("uploadId", request.uploadId);
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -388,13 +345,7 @@ class S3Service
 
 		parameters.append("uploadId", request.uploadId);
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const bodyHeader: string = '<CompleteMultipartUpload xmlns="http://s3.amazonaws.com/doc/2006-03-01/">';
 		const bodyFooter: string = "</CompleteMultipartUpload>";
@@ -449,13 +400,7 @@ class S3Service
 
 		parameters.append("uploadId", request.uploadId);
 
-		const address: string = this.computeAddress({
-			protocol: this.protocol,
-			host: this.host,
-			bucket: request.bucket,
-			key: request.key,
-			parameters: parameters,
-		});
+		const address: string = this.computeAddress(request, parameters);
 
 		const signature: Signature = new Signature({
 			accessKeyId: this.accessKeyId,
@@ -488,14 +433,27 @@ class S3Service
 		}
 	}
 
-	private computeAddress(parameters: S3ComputeAddressInterface): string
+	private computeAddress(request: S3RequestInterface, parameters: URLSearchParams): string
 	{
+		const search: string = this.computeAddressSearch(parameters);
+
 		if (this.localStack)
 		{
-			return `${this.protocol}://${this.host}/${parameters.bucket}/${parameters.key}?${parameters.parameters.toString()}`.replace(/\?$/, "");
+			return `${this.protocol}://${this.host}/${request.bucket}/${request.key}${search}`;
 		}
 
-		return `${this.protocol}://${parameters.bucket}.${this.host}/${parameters.key}?${parameters.parameters.toString()}`.replace(/\?$/, "");
+		return `${this.protocol}://${request.bucket}.${this.host}/${request.key}${search}`;
+	}
+
+	// eslint-disable-next-line @ts/class-methods-use-this
+	private computeAddressSearch(parameters: URLSearchParams): string
+	{
+		if (parameters.size === 0)
+		{
+			return "";
+		}
+
+		return `?${parameters.toString()}`;
 	}
 }
 
